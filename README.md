@@ -101,6 +101,14 @@ This repository is organized into targeted branches based on module specializati
 
 ---
 
+## 📥 Download & Try it Out
+
+You can download the latest compiled APK (v1.0.0) directly from our GitHub Releases page!
+
+> **[⬇️ Download the Latest Android APK Here](https://github.com/neelsouhrid/Digital-Asset-Protector-SIH26125/releases/latest)**
+
+---
+
 ## 📄 License & Team
 
 Developed for **Smart India Hackathon 2026 (Problem Statement PS-125)** by Team **Thunderstack**.
