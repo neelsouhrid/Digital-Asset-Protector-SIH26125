@@ -61,7 +61,10 @@
     <string name="menu_raise_ticket">Raise Ticket</string>
     <string name="menu_group_wallet">Wallet &amp; Crypto</string>
     <string name="menu_wallet_balance">Wallet Balance</string>
+    <string name="menu_scan_qr">Scan Identity QR</string>
     <string name="menu_group_account">Account</string>
+    <string name="menu_digital_identity">Digital Identity (DID)</string>
+    <string name="menu_audit_log">Immutable Audit Trail</string>
     <string name="menu_change_language">Change Language</string>
     <string name="menu_admin_panel">Admin Panel</string>
     <string name="menu_sign_out">Sign Out</string>

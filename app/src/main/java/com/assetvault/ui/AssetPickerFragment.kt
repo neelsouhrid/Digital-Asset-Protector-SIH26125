@@ -63,7 +63,9 @@ class AssetPickerFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+        val roles = arrayOf("User (Public)", "Auditor", "Manager", "Admin")
+        val adapter = android.widget.ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, roles)
+        binding.spinnerMinRole.adapter = adapter
 
         binding.btnSelectAsset.setOnClickListener {
             launchFilePicker()
@@ -187,7 +189,7 @@ class AssetPickerFragment : Fragment() {
                         val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                         if (bitmap != null) {
                             val model = GenerativeModel(
-                                modelName = "gemini-2.5-flash",
+                                modelName = "gemini-3.5-flash",
                                 apiKey = BuildConfig.GEMINI_API_KEY
                             )
                             val response = model.generateContent(
@@ -320,6 +322,19 @@ class AssetPickerFragment : Fragment() {
                         }
                     }
                 } else {
+                    val userRole = prefs.getCachedRole()
+                    if (userRole == "user" || userRole == "auditor") {
+                        withContext(Dispatchers.Main) {
+                            binding.progressBar.visibility = View.GONE
+                            binding.tvStatus.text = "Permission denied."
+                            Toast.makeText(requireContext(), "Cannot register new assets. Contact Admin/Manager to mint.", Toast.LENGTH_LONG).show()
+                            binding.root.postDelayed({
+                                parentFragmentManager.popBackStack()
+                            }, 2000)
+                        }
+                        return@launch
+                    }
+
                     // ── Step 4b: PROTECT ────────────────────────────────
                     withContext(Dispatchers.Main) {
                         binding.tvStatus.text = "Registering on blockchain..."
@@ -336,6 +351,14 @@ class AssetPickerFragment : Fragment() {
 
                     CloudApiClient.registerAsset(pHash, ownerId, txHash)
 
+                    val isTransferable = binding.cbIsTransferable.isChecked
+                    val minRole = when (binding.spinnerMinRole.selectedItemPosition) {
+                        1 -> "auditor"
+                        2 -> "manager"
+                        3 -> "admin"
+                        else -> "user"
+                    }
+
                     // Save to Room
                     val entity = SignatureEntity(
                         uri = uri.toString(),
@@ -345,7 +368,9 @@ class AssetPickerFragment : Fragment() {
                         blockchainTxId = txHash,
                         status = "PROTECTED",
                         ownerEmail = ownerId,
-                        isAiGenerated = isAiGenerated
+                        isAiGenerated = isAiGenerated,
+                        isTransferable = isTransferable,
+                        minRole = minRole
                     )
                     db.signatureDao().insert(entity)
 

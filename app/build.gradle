@@ -136,6 +136,9 @@ dependencies {
     implementation 'io.github.jan-tennert.supabase:storage-kt:2.2.3'
     implementation 'io.ktor:ktor-client-android:2.3.9'
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0'
+    // ZXing for QR Code
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+    implementation 'com.google.zxing:core:3.4.1'
 
     // Testing
     testImplementation 'junit:junit:4.13.2'

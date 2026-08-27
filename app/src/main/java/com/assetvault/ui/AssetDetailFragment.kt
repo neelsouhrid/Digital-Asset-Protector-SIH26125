@@ -233,6 +233,13 @@ class AssetDetailFragment : Fragment() {
             binding.tvPHash.text = "pHash: ${asset.pHash}"
             binding.tvTimestamp.text = "Added: ${formatTimestamp(asset.timestamp)}"
 
+            binding.tvTransferability.text = if (asset.isTransferable) "Transferability: Transferable" else "Transferability: Non-Transferable (Restricted)"
+            binding.tvMinRole.text = "Required Clearance: ${asset.minRole.uppercase()} Level"
+
+            if (!asset.isTransferable) {
+                binding.btnTransferOwnership.visibility = View.GONE
+            }
+
             binding.tvAiTag.visibility = if (asset.isAiGenerated) View.VISIBLE else View.GONE
 
             // Fetch owners list

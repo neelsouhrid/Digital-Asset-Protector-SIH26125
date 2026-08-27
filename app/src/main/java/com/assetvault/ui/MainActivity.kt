@@ -23,7 +23,9 @@ import com.assetvault.network.SupabaseManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+import org.json.JSONObject
 /**
  * Main entry point for Asset Vault app.
  * Handles permission requests, navigation, and user info display.
@@ -41,6 +43,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val qrCodeLauncher = registerForActivityResult(ScanContract()) { result ->
+        if (result.contents != null) {
+            handleScannedQR(result.contents)
+        } else {
+            Toast.makeText(this, "Scan cancelled", Toast.LENGTH_SHORT).show()
+        }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -110,6 +119,9 @@ class MainActivity : AppCompatActivity() {
 
             val walletAddress = BlockchainManager.getWalletAddress()
             if (walletAddress != null) {
+                // Save the wallet address as the public key so getDID() works
+                prefs.setPublicKey(walletAddress)
+
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
                         val balance = BlockchainManager.getBalance()
@@ -123,6 +135,22 @@ class MainActivity : AppCompatActivity() {
                         }
                     } catch (e: Exception) {
                         android.util.Log.e("MainActivity", "Auto-faucet failed", e)
+                    }
+
+                    // Fetch the user's actual role and cache it locally
+                    try {
+                        val role = SupabaseManager.getUserRole(email)
+                        prefs.setCachedRole(role)
+                        android.util.Log.d("MainActivity", "Cached role for $email: $role")
+
+                        // Show admin panel if role is admin or manager
+                        runOnUiThread {
+                            if (role == "admin" || role == "manager") {
+                                binding.navigationView.menu.findItem(R.id.nav_admin)?.isVisible = true
+                            }
+                        }
+                    } catch (e: Exception) {
+                        android.util.Log.e("MainActivity", "Role fetch failed", e)
                     }
                 }
             }
@@ -205,8 +233,11 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.nav_transfer_ownership -> { navigateToTransferOwnership() }
                 R.id.nav_request_ownership -> { navigateToRequestOwnership() }
+                R.id.nav_digital_identity -> { navigateToDIDManager() }
+                R.id.nav_audit_log -> { navigateToAuditLog() }
                 R.id.nav_gemini_history -> { navigateToGeminiChat() }
                 R.id.nav_balance -> { navigateToBalance() }
+                R.id.nav_scan_qr -> { launchQRScanner() }
                 R.id.nav_language -> { showLanguageDialog() }
                 R.id.nav_admin -> { navigateToAdmin() }
                 R.id.nav_signout -> performSignOut()
@@ -215,25 +246,7 @@ class MainActivity : AppCompatActivity() {
             true
         }
         
-        // Check if user is admin
-        checkAdminStatus(email)
-    }
-    
-    private fun checkAdminStatus(email: String) {
-        // Query Supabase for admin status
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                val isAdmin = SupabaseManager.isUserAdmin(email)
-                runOnUiThread {
-                    android.widget.Toast.makeText(this@MainActivity, "Admin check for $email: $isAdmin", android.widget.Toast.LENGTH_LONG).show()
-                    if (isAdmin) {
-                        binding.navigationView.menu.findItem(R.id.nav_admin)?.isVisible = true
-                    }
-                }
-            } catch (e: Exception) {
-                // Ignore
-            }
-        }
+        // Admin panel visibility is handled in initializeBlockchain() via getUserRole()
     }
 
     private fun showLanguageDialog() {
@@ -445,6 +458,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    fun navigateToDIDManager() {
+        supportFragmentManager.commit {
+            replace(R.id.fragmentContainer, DIDManagerFragment())
+            addToBackStack("did_manager")
+        }
+    }
+
+    fun navigateToAuditLog() {
+        supportFragmentManager.commit {
+            replace(R.id.fragmentContainer, AuditLogFragment())
+            addToBackStack("audit_log")
+        }
+    }
+
     fun navigateToBalance() {
         supportFragmentManager.commit {
             replace(R.id.fragmentContainer, BalanceFragment())
@@ -468,6 +495,34 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 android.util.Log.e("MainActivity", "Chat purge failed", e)
             }
+        }
+    }
+
+    private fun launchQRScanner() {
+        val options = ScanOptions()
+        options.setPrompt("Scan Identity QR Code")
+        options.setBeepEnabled(true)
+        options.setOrientationLocked(false)
+        qrCodeLauncher.launch(options)
+    }
+
+    private fun handleScannedQR(contents: String) {
+        try {
+            val json = JSONObject(contents)
+            val did = json.optString("did", "N/A")
+            val email = json.optString("email", "N/A")
+            val role = json.optString("role", "N/A")
+            val verified = json.optBoolean("verified", false)
+
+            val message = "DID: $did\nEmail: $email\nRole: ${role.uppercase()}\nVerified SBT: $verified"
+
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Scanned Identity")
+                .setMessage(message)
+                .setPositiveButton("Close", null)
+                .show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Invalid QR Code format", Toast.LENGTH_SHORT).show()
         }
     }
 }

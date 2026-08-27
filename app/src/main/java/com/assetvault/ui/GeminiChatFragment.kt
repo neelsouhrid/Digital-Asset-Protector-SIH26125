@@ -76,7 +76,7 @@ class GeminiChatFragment : Fragment() {
 
         // Initialize Gemini
         generativeModel = GenerativeModel(
-            modelName = "gemini-2.5-flash",
+            modelName = "gemini-3.5-flash",
             apiKey = BuildConfig.GEMINI_API_KEY,
             systemInstruction = content {
                 text("""You are the Asset Vault AI Assistant. Your job is to help users protect their digital IP, issue DMCA takedowns, and resolve ownership disputes using blockchain pHash records. Keep your answers concise, professional, and strictly related to this app's scope.

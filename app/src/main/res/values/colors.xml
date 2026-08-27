@@ -32,4 +32,5 @@
     <color name="status_protected">#2E7D32</color>
     <color name="status_sighting">#E65100</color>
     <color name="status_pending">#F9A825</color>
+    <color name="card_background">#FFFFFF</color>
 </resources>

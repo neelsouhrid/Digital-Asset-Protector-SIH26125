@@ -201,10 +201,30 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="8dp"
                 android:textSize="14sp"
                 android:textColor="@color/text_secondary"
                 android:text="Loading..." />
+
+            <!-- Governance / Clearance -->
+            <TextView
+                android:id="@+id/tvTransferability"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/purple_200"
+                android:text="Transferability: Transferable" />
+
+            <TextView
+                android:id="@+id/tvMinRole"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/purple_200"
+                android:text="Required Clearance: User Level" />
 
             <!-- Action Buttons -->
             <LinearLayout

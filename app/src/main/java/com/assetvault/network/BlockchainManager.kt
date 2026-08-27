@@ -196,6 +196,171 @@ object BlockchainManager {
     }
 
     /**
+     * Data class representing a Decentralized Identity record on-chain.
+     */
+    data class IdentityRecord(
+        val tokenId: BigInteger,
+        val did: String,
+        val isVerified: Boolean,
+        val metadataUri: String
+    )
+
+    /**
+     * Check if a wallet address has a Soulbound Identity SBT minted in IdentityRegistry.
+     * Calls: hasIdentity(address) -> bool
+     */
+    suspend fun hasIdentity(walletAddress: String): Boolean = withContext(Dispatchers.IO) {
+        val w3 = web3j ?: return@withContext false
+        if (Constants.IDENTITY_REGISTRY_ADDRESS == "0x0000000000000000000000000000000000000000") {
+            Log.w(TAG, "IDENTITY_REGISTRY_ADDRESS not set yet")
+            return@withContext false
+        }
+
+        try {
+            val function = Function(
+                "hasIdentity",
+                listOf(Address(walletAddress)),
+                listOf(object : TypeReference<Bool>() {})
+            )
+            val encodedFunction = FunctionEncoder.encode(function)
+
+            val ethCallResponse = w3.ethCall(
+                Transaction.createEthCallTransaction(
+                    walletAddress,
+                    Constants.IDENTITY_REGISTRY_ADDRESS,
+                    encodedFunction
+                ),
+                DefaultBlockParameterName.LATEST
+            ).send()
+
+            val results = FunctionReturnDecoder.decode(
+                ethCallResponse.value, function.outputParameters
+            )
+
+            if (results.isNotEmpty()) {
+                results[0].value as Boolean
+            } else {
+                false
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "hasIdentity check failed", e)
+            false
+        }
+    }
+
+    /**
+     * Get the full identity record for a wallet address from IdentityRegistry.
+     * Calls: getIdentity(address) -> (uint256, string, bool, string)
+     */
+    suspend fun getIdentity(walletAddress: String): IdentityRecord? = withContext(Dispatchers.IO) {
+        val w3 = web3j ?: return@withContext null
+        if (Constants.IDENTITY_REGISTRY_ADDRESS == "0x0000000000000000000000000000000000000000") {
+            return@withContext null
+        }
+
+        try {
+            val function = Function(
+                "getIdentity",
+                listOf(Address(walletAddress)),
+                listOf(
+                    object : TypeReference<Uint256>() {},
+                    object : TypeReference<org.web3j.abi.datatypes.Utf8String>() {},
+                    object : TypeReference<Bool>() {},
+                    object : TypeReference<org.web3j.abi.datatypes.Utf8String>() {}
+                )
+            )
+            val encodedFunction = FunctionEncoder.encode(function)
+
+            val ethCallResponse = w3.ethCall(
+                Transaction.createEthCallTransaction(
+                    walletAddress,
+                    Constants.IDENTITY_REGISTRY_ADDRESS,
+                    encodedFunction
+                ),
+                DefaultBlockParameterName.LATEST
+            ).send()
+
+            val results = FunctionReturnDecoder.decode(
+                ethCallResponse.value, function.outputParameters
+            )
+
+            if (results.size >= 4) {
+                IdentityRecord(
+                    tokenId = results[0].value as BigInteger,
+                    did = results[1].value as String,
+                    isVerified = results[2].value as Boolean,
+                    metadataUri = results[3].value as String
+                )
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "getIdentity failed", e)
+            null
+        }
+    }
+
+    /**
+     * Mint a Soulbound Creator Identity token on-chain.
+     * Calls: mintIdentity(address to, string did, string metadataURI)
+     * Returns transaction hash.
+     */
+    suspend fun mintIdentity(
+        toAddress: String,
+        did: String,
+        metadataUri: String
+    ): String = withContext(Dispatchers.IO) {
+        val w3 = web3j ?: throw IllegalStateException("BlockchainManager not initialized")
+        val creds = credentials ?: throw IllegalStateException("No credentials loaded")
+
+        if (Constants.IDENTITY_REGISTRY_ADDRESS == "0x0000000000000000000000000000000000000000") {
+            throw IllegalStateException("IDENTITY_REGISTRY_ADDRESS not configured. Please deploy contracts first.")
+        }
+
+        Log.d(TAG, "Minting identity: address=$toAddress, did=$did")
+
+        val function = Function(
+            "mintIdentity",
+            listOf(
+                Address(toAddress),
+                org.web3j.abi.datatypes.Utf8String(did),
+                org.web3j.abi.datatypes.Utf8String(metadataUri)
+            ),
+            emptyList()
+        )
+        val encodedFunction = FunctionEncoder.encode(function)
+
+        val nonce = w3.ethGetTransactionCount(
+            creds.address, DefaultBlockParameterName.LATEST
+        ).send().transactionCount
+
+        val gasPrice = w3.ethGasPrice().send().gasPrice
+
+        val rawTransaction = RawTransaction.createTransaction(
+            nonce,
+            gasPrice,
+            BigInteger.valueOf(300_000),
+            Constants.IDENTITY_REGISTRY_ADDRESS,
+            encodedFunction
+        )
+
+        val signedMessage = TransactionEncoder.signMessage(
+            rawTransaction, Constants.CHAIN_ID, creds
+        )
+        val hexValue = Numeric.toHexString(signedMessage)
+
+        val response = w3.ethSendRawTransaction(hexValue).send()
+
+        if (response.hasError()) {
+            throw Exception("Mint identity failed: ${response.error.message}")
+        }
+
+        val txHash = response.transactionHash
+        Log.d(TAG, "Mint identity tx sent: $txHash")
+        txHash
+    }
+
+    /**
      * Get the current wallet address as a checksummed string (for Web3.py compatibility).
      */
     fun getWalletAddress(): String? {

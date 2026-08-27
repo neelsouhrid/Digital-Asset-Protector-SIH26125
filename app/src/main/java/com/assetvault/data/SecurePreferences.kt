@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import android.util.Log
+import com.assetvault.Constants
 
 /**
  * SecurePreferences - Module 3
@@ -119,6 +120,57 @@ class SecurePreferences(context: Context) {
         prefs.edit().putBoolean(KEY_FIRST_RUN, false).apply()
     }
 
+    // ── Decentralized Identity (DID) ──────────────────────────────────
+
+    /**
+     * Returns the user's W3C-compliant DID.
+     * Format: did:dap:<chainId>:<walletAddress_lowercase>
+     * Derived from the deterministic wallet — never changes as long as the email stays the same.
+     */
+    fun getDID(): String? {
+        val walletAddress = getPublicKey() ?: return null
+        return "${Constants.DID_PREFIX}:${walletAddress.lowercase()}"
+    }
+
+    /**
+     * Returns a cached identity token ID if the SBT has been minted on-chain.
+     * Null if identity has not yet been minted via IdentityRegistry.
+     */
+    fun getIdentityTokenId(): Long? {
+        val v = prefs.getLong(KEY_IDENTITY_TOKEN_ID, -1L)
+        return if (v == -1L) null else v
+    }
+
+    fun setIdentityTokenId(tokenId: Long) {
+        prefs.edit().putLong(KEY_IDENTITY_TOKEN_ID, tokenId).apply()
+    }
+
+    fun isIdentityMinted(): Boolean = getIdentityTokenId() != null
+
+    fun getIdentityRegistryAddress(): String? =
+        prefs.getString(KEY_IDENTITY_REGISTRY_ADDRESS, null)
+
+    fun setIdentityRegistryAddress(address: String) {
+        prefs.edit().putString(KEY_IDENTITY_REGISTRY_ADDRESS, address).apply()
+    }
+
+    fun isVerifiedCreator(): Boolean =
+        prefs.getBoolean(KEY_IS_VERIFIED_CREATOR, false)
+
+    fun setVerifiedCreator(verified: Boolean) {
+        prefs.edit().putBoolean(KEY_IS_VERIFIED_CREATOR, verified).apply()
+    }
+
+    // ── RBAC Role ─────────────────────────────────────────────────────
+
+    /** Cached role from Supabase so we don’t query on every screen open. */
+    fun getCachedRole(): String =
+        prefs.getString(KEY_USER_ROLE, "user") ?: "user"
+
+    fun setCachedRole(role: String) {
+        prefs.edit().putString(KEY_USER_ROLE, role).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "asset_vault_secure_prefs"
         private const val KEY_USER_UUID = "user_uuid"
@@ -128,6 +180,10 @@ class SecurePreferences(context: Context) {
         private const val KEY_GOOGLE_EMAIL = "google_email"
         private const val KEY_GOOGLE_NAME = "google_display_name"
         private const val KEY_GOOGLE_PHOTO = "google_photo_url"
+        private const val KEY_IDENTITY_TOKEN_ID = "identity_token_id"
+        private const val KEY_IDENTITY_REGISTRY_ADDRESS = "identity_registry_address"
+        private const val KEY_IS_VERIFIED_CREATOR = "is_verified_creator"
+        private const val KEY_USER_ROLE = "user_role"
 
         @Volatile
         private var INSTANCE: SecurePreferences? = null

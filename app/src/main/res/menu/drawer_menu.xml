@@ -44,11 +44,23 @@
                 android:id="@+id/nav_balance"
                 android:icon="@android:drawable/ic_menu_info_details"
                 android:title="@string/menu_wallet_balance" />
+            <item
+                android:id="@+id/nav_scan_qr"
+                android:icon="@android:drawable/ic_menu_camera"
+                android:title="@string/menu_scan_qr" />
         </menu>
     </item>
 
     <item android:title="@string/menu_group_account">
         <menu>
+            <item
+                android:id="@+id/nav_digital_identity"
+                android:icon="@android:drawable/ic_lock_lock"
+                android:title="@string/menu_digital_identity" />
+            <item
+                android:id="@+id/nav_audit_log"
+                android:icon="@android:drawable/ic_menu_recent_history"
+                android:title="@string/menu_audit_log" />
             <item
                 android:id="@+id/nav_language"
                 android:icon="@android:drawable/ic_menu_sort_alphabetically"

@@ -91,7 +91,23 @@ class VaultFragment : Fragment() {
 
                 // Reload after sync to get updated isEnforced values
                 val refreshed = db.signatureDao().getByOwnerEmail(currentUser)
-                adapter.submitList(refreshed)
+                val userEmail = SecurePreferences.getInstance(requireContext()).getGoogleEmail() ?: ""
+                val userRole = SupabaseManager.getUserRole(userEmail)
+                fun roleLevel(r: String): Int = when (r.lowercase()) {
+                    "admin" -> 4
+                    "manager" -> 3
+                    "auditor" -> 2
+                    else -> 1
+                }
+                val userLevel = roleLevel(userRole)
+                val filtered = refreshed.filter { roleLevel(it.minRole) <= userLevel }
+
+                if (filtered.isEmpty()) {
+                    binding.tvEmptyState.visibility = View.VISIBLE
+                    binding.recyclerViewAssets.visibility = View.GONE
+                } else {
+                    adapter.submitList(filtered)
+                }
             }
         }
     }

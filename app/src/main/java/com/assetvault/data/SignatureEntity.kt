@@ -21,5 +21,7 @@ data class SignatureEntity(
     var similarity: Float? = null,    // Match % for sightings
     var ownerEmail: String? = null,   // Google account email of the owner
     var isEnforced: Boolean = false,  // True = owner activated protection, blur on sighting devices
-    var isAiGenerated: Boolean = false // True = flagged as AI generated
+    var isAiGenerated: Boolean = false, // True = flagged as AI generated
+    var isTransferable: Boolean = true, // True = transferable, False = non-transferable / restricted
+    var minRole: String = "user"       // Clearance requirement: user, auditor, manager, admin
 )
