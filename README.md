@@ -103,6 +103,6 @@ This repository is organized into targeted branches based on module specializati
 
 ## 📄 License & Team
 
-Developed for **Smart India Hackathon 2026 (Problem Statement PS-125)** by Team **Digital Asset Protector**.
+Developed for **Smart India Hackathon 2026 (Problem Statement PS-125)** by Team **Thunderstack**.
 
-* **Repository Lead:** Neel Souhrid (`neelsouhrid@gmail.com`)
+* **Repository Lead:** Souhrid Pal (`neelsouhrid@gmail.com`)
