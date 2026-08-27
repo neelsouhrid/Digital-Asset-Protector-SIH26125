@@ -11,7 +11,7 @@ Digital Asset Protector is an enterprise-grade, decentralized mobile ecosystem d
 
 ---
 
-## ✨ Key Features (SIH 2026 Edition)
+## ✨ Key Features
 
 ### 1. 🆔 W3C Decentralized Identifiers (DIDs) & Soulbound Tokens (SBTs)
 * On registration, users are assigned a deterministic, W3C-compliant DID (`did:dap:80002:0x...`).
