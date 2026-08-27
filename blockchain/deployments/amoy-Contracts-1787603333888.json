@@ -1,0 +1,11 @@
+{
+  "contractName": "IdentityRegistry",
+  "network": "amoy",
+  "chainId": "80002",
+  "identityRegistryAddress": "0x7438dCFDCCe2662b2b0F602ade6F5d1DA32EAd9d",
+  "provenanceRegistryAddress": "0x75960d0E3b85b3ddfFE2ADfA82ceaF65a5179311",
+  "deployerAddress": "0xdDaEa07Ad1b393250798D7884033782AF980679b",
+  "txHashIdentity": "0xf917f8377bdf2d1aac7003b45df7fb2e18aab249f9e09fcfb4a0a72b1d01209b",
+  "txHashProvenance": "0xce4593bd666bf96abffe6570ec5ce91ff93e5db8c828bfef78167cc9cb3253db",
+  "deployedAt": "2026-08-24T20:28:53.888Z"
+}
